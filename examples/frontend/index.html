@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WTC Control Plane Console</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Eksido.com / WeTakeControl.eu</p>
+          <h1>WTC Control Plane Console</h1>
+          <p class="lede">Inspect a local control-plane snapshot before import, review, or release.</p>
+        </div>
+        <div class="toolbar" aria-label="Snapshot actions">
+          <label class="fileButton">
+            <input id="snapshotFile" type="file" accept="application/json,.json" />
+            Upload
+          </label>
+          <button id="loadDemoBtn" type="button">Load Demo</button>
+          <button id="validateBtn" type="button">Validate</button>
+        </div>
+      </header>
+
+      <section class="statusBand" aria-live="polite">
+        <div>
+          <span>Status</span>
+          <strong id="statusValue">Waiting for snapshot</strong>
+        </div>
+        <div>
+          <span>Tenant</span>
+          <strong id="tenantValue">-</strong>
+        </div>
+        <div>
+          <span>Exported</span>
+          <strong id="exportedValue">-</strong>
+        </div>
+        <div>
+          <span>Audit Events</span>
+          <strong id="auditCountValue">0</strong>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="leftPane">
+          <section class="panel">
+            <div class="panelHeader">
+              <h2>Snapshot JSON</h2>
+              <button id="formatBtn" type="button">Format</button>
+            </div>
+            <textarea
+              id="snapshotJson"
+              spellcheck="false"
+              placeholder='Paste a control-plane snapshot JSON here or click "Load Demo".'
+            ></textarea>
+          </section>
+
+          <section class="panel">
+            <div class="panelHeader">
+              <h2>Inventory</h2>
+            </div>
+            <div id="inventoryGrid" class="metricGrid"></div>
+          </section>
+        </aside>
+
+        <section class="rightPane">
+          <nav class="tabs" aria-label="Console views">
+            <button class="tab active" data-view="overview" type="button">Overview</button>
+            <button class="tab" data-view="graph" type="button">Graph</button>
+            <button class="tab" data-view="policy" type="button">Policy</button>
+            <button class="tab" data-view="audit" type="button">Audit</button>
+            <button class="tab" data-view="raw" type="button">Raw</button>
+          </nav>
+
+          <section id="overviewView" class="view active">
+            <div class="split">
+              <section class="panel">
+                <div class="panelHeader">
+                  <h2>Risk Severity</h2>
+                </div>
+                <div id="riskBars" class="bars"></div>
+              </section>
+              <section class="panel">
+                <div class="panelHeader">
+                  <h2>Connectors</h2>
+                </div>
+                <div id="connectorList" class="list"></div>
+              </section>
+            </div>
+            <section class="panel">
+              <div class="panelHeader">
+                <h2>Scanner Findings</h2>
+              </div>
+              <div id="findingList" class="table"></div>
+            </section>
+          </section>
+
+          <section id="graphView" class="view">
+            <section class="panel graphPanel">
+              <div class="panelHeader">
+                <h2>Dependency Graph</h2>
+                <span id="graphSummary" class="muted">No edges</span>
+              </div>
+              <svg id="dependencyGraph" role="img" aria-label="Dependency graph"></svg>
+            </section>
+          </section>
+
+          <section id="policyView" class="view">
+            <div class="split">
+              <section class="panel">
+                <div class="panelHeader">
+                  <h2>Policies</h2>
+                </div>
+                <div id="policyList" class="list"></div>
+              </section>
+              <section class="panel">
+                <div class="panelHeader">
+                  <h2>Controls</h2>
+                </div>
+                <div id="controlList" class="list"></div>
+              </section>
+            </div>
+          </section>
+
+          <section id="auditView" class="view">
+            <section class="panel">
+              <div class="panelHeader">
+                <h2>Audit Timeline</h2>
+              </div>
+              <div id="auditTimeline" class="timeline"></div>
+            </section>
+          </section>
+
+          <section id="rawView" class="view">
+            <section class="panel">
+              <div class="panelHeader">
+                <h2>Validated Snapshot</h2>
+              </div>
+              <pre id="rawOutput">{}</pre>
+            </section>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
