@@ -34,6 +34,26 @@ const collections = [
   ["scannerFindings", "Findings"]
 ];
 
+const svgNs = "http://www.w3.org/2000/svg";
+const badgeClasses = new Set([
+  "active",
+  "allow",
+  "blocked",
+  "critical",
+  "deny",
+  "deprecated",
+  "disabled",
+  "draft",
+  "high",
+  "low",
+  "medium",
+  "redact",
+  "require_approval",
+  "requires_approval",
+  "success"
+]);
+const severityClasses = new Set(["critical", "high", "medium", "low"]);
+
 const demoSnapshot = {
   version: 1,
   exportedAt: "2026-05-30T12:00:00.000Z",
@@ -287,43 +307,92 @@ const setStatus = (message) => {
   elements.statusValue.textContent = message;
 };
 
-const renderMetric = ([key, label]) => {
-  const count = currentSnapshot?.[key]?.length ?? 0;
-  return `<div class="metric"><strong>${count}</strong><span>${label}</span></div>`;
+const asText = (value) => (value === undefined || value === null ? "" : String(value));
+
+const safeBadgeClass = (value) => {
+  const token = asText(value);
+  return badgeClasses.has(token) ? token : "disabled";
 };
 
-const badge = (value) => `<span class="badge ${String(value)}">${value}</span>`;
+const appendText = (parent, tagName, text, className) => {
+  const element = document.createElement(tagName);
+  if (className) {
+    element.className = className;
+  }
+  element.textContent = asText(text);
+  parent.append(element);
+  return element;
+};
+
+const appendSvg = (parent, tagName, attributes = {}, text) => {
+  const element = document.createElementNS(svgNs, tagName);
+  for (const [name, value] of Object.entries(attributes)) {
+    element.setAttribute(name, asText(value));
+  }
+  if (text !== undefined) {
+    element.textContent = asText(text);
+  }
+  parent.append(element);
+  return element;
+};
+
+const createBadge = (value) => {
+  const element = document.createElement("span");
+  element.className = `badge ${safeBadgeClass(value)}`;
+  element.textContent = asText(value);
+  return element;
+};
+
+const renderMetric = ([key, label]) => {
+  const count = currentSnapshot?.[key]?.length ?? 0;
+  const element = document.createElement("div");
+  element.className = "metric";
+  appendText(element, "strong", count);
+  appendText(element, "span", label);
+  return element;
+};
 
 const renderList = (element, items, renderItem) => {
-  element.innerHTML = items.length === 0 ? `<p class="empty">No records</p>` : items.map(renderItem).join("");
+  element.replaceChildren();
+  if (items.length === 0) {
+    appendText(element, "p", "No records", "empty");
+    return;
+  }
+  element.append(...items.map(renderItem));
 };
 
 const renderRiskBars = () => {
   const counts = { critical: 0, high: 0, medium: 0, low: 0 };
   for (const signal of currentSnapshot.riskSignals) {
-    counts[signal.severity] += 1;
+    if (Object.hasOwn(counts, signal.severity)) {
+      counts[signal.severity] += 1;
+    }
   }
   const max = Math.max(1, ...Object.values(counts));
 
-  elements.riskBars.innerHTML = Object.entries(counts)
-    .map(([severity, count]) => {
-      const width = Math.max(2, Math.round((count / max) * 100));
-      return `
-        <div class="barRow">
-          <strong>${severity}</strong>
-          <div class="barTrack">
-            <div class="barFill severity-${severity}" style="width: ${width}%"></div>
-          </div>
-          <span>${count}</span>
-        </div>
-      `;
-    })
-    .join("");
+  elements.riskBars.replaceChildren();
+  for (const [severity, count] of Object.entries(counts)) {
+    const width = Math.max(2, Math.round((count / max) * 100));
+    const row = document.createElement("div");
+    row.className = "barRow";
+    appendText(row, "strong", severity);
+
+    const track = document.createElement("div");
+    track.className = "barTrack";
+    const fill = document.createElement("div");
+    fill.className = `barFill severity-${severityClasses.has(severity) ? severity : "low"}`;
+    fill.style.width = `${width}%`;
+    track.append(fill);
+    row.append(track);
+
+    appendText(row, "span", count);
+    elements.riskBars.append(row);
+  }
 };
 
 const renderGraph = () => {
   const svg = elements.dependencyGraph;
-  svg.innerHTML = "";
+  svg.replaceChildren();
   svg.setAttribute("viewBox", "0 0 920 560");
 
   const resources = currentSnapshot.resources;
@@ -331,7 +400,7 @@ const renderGraph = () => {
   elements.graphSummary.textContent = `${resources.length} resources, ${edges.length} edges`;
 
   if (resources.length === 0) {
-    svg.innerHTML = `<text x="40" y="64" class="nodeLabel">No resources in snapshot</text>`;
+    appendSvg(svg, "text", { x: 40, y: 64, class: "nodeLabel" }, "No resources in snapshot");
     return;
   }
 
@@ -357,44 +426,100 @@ const renderGraph = () => {
       continue;
     }
 
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.setAttribute("x1", from.x);
-    line.setAttribute("y1", from.y);
-    line.setAttribute("x2", to.x);
-    line.setAttribute("y2", to.y);
-    line.setAttribute("stroke", "#667085");
-    line.setAttribute("stroke-width", "2");
-    line.setAttribute("marker-end", "url(#arrow)");
-    svg.append(line);
+    appendSvg(svg, "line", {
+      x1: from.x,
+      y1: from.y,
+      x2: to.x,
+      y2: to.y,
+      stroke: "#667085",
+      "stroke-width": 2,
+      "marker-end": "url(#arrow)"
+    });
 
-    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    label.setAttribute("x", (from.x + to.x) / 2);
-    label.setAttribute("y", (from.y + to.y) / 2 - 8);
-    label.setAttribute("text-anchor", "middle");
-    label.setAttribute("class", "edgeLabel");
-    label.textContent = edge.relationshipType;
-    svg.append(label);
+    appendSvg(
+      svg,
+      "text",
+      {
+        x: (from.x + to.x) / 2,
+        y: (from.y + to.y) / 2 - 8,
+        "text-anchor": "middle",
+        class: "edgeLabel"
+      },
+      edge.relationshipType
+    );
   }
 
-  const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-  defs.innerHTML = `
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#667085"></path>
-    </marker>
-  `;
+  const defs = document.createElementNS(svgNs, "defs");
+  const marker = appendSvg(defs, "marker", {
+    id: "arrow",
+    viewBox: "0 0 10 10",
+    refX: 9,
+    refY: 5,
+    markerWidth: 6,
+    markerHeight: 6,
+    orient: "auto-start-reverse"
+  });
+  appendSvg(marker, "path", { d: "M 0 0 L 10 5 L 0 10 z", fill: "#667085" });
   svg.prepend(defs);
 
   for (const resource of resources) {
     const position = positions.get(resource.id);
-    const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    const group = document.createElementNS(svgNs, "g");
     const fill = resource.provider === "github" ? "#dbeafe" : resource.provider === "slack" ? "#ede9fe" : "#dcfce7";
-    group.innerHTML = `
-      <circle cx="${position.x}" cy="${position.y}" r="42" fill="${fill}" stroke="#344054" stroke-width="2"></circle>
-      <text x="${position.x}" y="${position.y - 4}" text-anchor="middle" class="nodeLabel">${resource.provider}</text>
-      <text x="${position.x}" y="${position.y + 14}" text-anchor="middle" class="edgeLabel">${resourceById.get(resource.id).resourceType}</text>
-    `;
+    appendSvg(group, "circle", {
+      cx: position.x,
+      cy: position.y,
+      r: 42,
+      fill,
+      stroke: "#344054",
+      "stroke-width": 2
+    });
+    appendSvg(
+      group,
+      "text",
+      {
+        x: position.x,
+        y: position.y - 4,
+        "text-anchor": "middle",
+        class: "nodeLabel"
+      },
+      resource.provider
+    );
+    appendSvg(
+      group,
+      "text",
+      {
+        x: position.x,
+        y: position.y + 14,
+        "text-anchor": "middle",
+        class: "edgeLabel"
+      },
+      resourceById.get(resource.id).resourceType
+    );
     svg.append(group);
   }
+};
+
+const createItem = (className, title, detail, status) => {
+  const article = document.createElement("article");
+  article.className = className;
+  const header = document.createElement("div");
+  header.className = "itemHeader";
+  appendText(header, "strong", title);
+  header.append(createBadge(status));
+  article.append(header);
+  appendText(article, "span", detail);
+  return article;
+};
+
+const createRow = (title, detail, status) => {
+  const article = document.createElement("article");
+  article.className = "row";
+  const content = document.createElement("div");
+  appendText(content, "strong", title);
+  appendText(content, "span", detail);
+  article.append(content, createBadge(status));
+  return article;
 };
 
 const render = () => {
@@ -402,7 +527,7 @@ const render = () => {
   elements.tenantValue.textContent = tenants.length === 1 ? tenants[0] : `${tenants.length} tenants`;
   elements.exportedValue.textContent = currentSnapshot.exportedAt;
   elements.auditCountValue.textContent = String(currentSnapshot.auditEvents.length);
-  elements.inventoryGrid.innerHTML = collections.map(renderMetric).join("");
+  elements.inventoryGrid.replaceChildren(...collections.map(renderMetric));
   elements.rawOutput.textContent = JSON.stringify(currentSnapshot, null, 2);
 
   renderRiskBars();
@@ -411,71 +536,49 @@ const render = () => {
   renderList(
     elements.connectorList,
     currentSnapshot.connectors,
-    (connector) => `
-      <article class="item">
-        <div class="itemHeader">
-          <strong>${connector.name}</strong>
-          ${badge(connector.status)}
-        </div>
-        <span>${connector.provider} ${connector.version} / ${connector.authType}</span>
-      </article>
-    `
+    (connector) =>
+      createItem(
+        "item",
+        connector.name,
+        `${connector.provider} ${connector.version} / ${connector.authType}`,
+        connector.status
+      )
   );
 
   renderList(
     elements.findingList,
     currentSnapshot.scannerFindings,
-    (finding) => `
-      <article class="row">
-        <div>
-          <strong>${finding.title}</strong>
-          <span>${finding.provider} / ${finding.checkId}</span>
-        </div>
-        ${badge(finding.severity)}
-      </article>
-    `
+    (finding) => createRow(finding.title, `${finding.provider} / ${finding.checkId}`, finding.severity)
   );
 
   renderList(
     elements.policyList,
     currentSnapshot.policies,
-    (policy) => `
-      <article class="item">
-        <div class="itemHeader">
-          <strong>${policy.name}</strong>
-          ${badge(policy.effect)}
-        </div>
-        <span>priority ${policy.priority} / ${policy.status}</span>
-      </article>
-    `
+    (policy) => createItem("item", policy.name, `priority ${policy.priority} / ${policy.status}`, policy.effect)
   );
 
   renderList(
     elements.controlList,
     currentSnapshot.controls,
-    (control) => `
-      <article class="item">
-        <div class="itemHeader">
-          <strong>${control.code}: ${control.title}</strong>
-          ${badge(control.severity)}
-        </div>
-        <span>${control.category} / ${control.status}</span>
-      </article>
-    `
+    (control) =>
+      createItem(
+        "item",
+        `${control.code}: ${control.title}`,
+        `${control.category} / ${control.status}`,
+        control.severity
+      )
   );
 
   renderList(
     elements.auditTimeline,
     [...currentSnapshot.auditEvents].sort((left, right) => right.createdAt.localeCompare(left.createdAt)),
-    (event) => `
-      <article class="timelineItem">
-        <div class="itemHeader">
-          <strong>${event.action}</strong>
-          ${badge(event.outcome)}
-        </div>
-        <span>${event.createdAt} / ${event.actorId} / ${event.targetType}:${event.targetId}</span>
-      </article>
-    `
+    (event) =>
+      createItem(
+        "timelineItem",
+        event.action,
+        `${event.createdAt} / ${event.actorId} / ${event.targetType}:${event.targetId}`,
+        event.outcome
+      )
   );
 };
 

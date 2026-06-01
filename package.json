@@ -1,6 +1,6 @@
 {
   "name": "wtc-control-plane",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Core control-plane SDK for self-hosted WTC enterprise operating layers by Eksido.com / WeTakeControl.eu.",
   "type": "module",
   "license": "Apache-2.0",

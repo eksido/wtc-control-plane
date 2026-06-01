@@ -25,3 +25,9 @@ The console supports:
 - Recent audit timeline.
 - Dependency graph rendering from resource edges.
 - Deterministic JSON preview for review and export workflows.
+
+## Security Note
+
+Snapshot content is treated as untrusted input. Rendered fields are inserted with
+DOM text APIs, not HTML injection APIs, so markup-like values display as text
+instead of executable DOM.
