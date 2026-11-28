@@ -1,14 +1,27 @@
 # WTC Control Plane
 
-`wtc-control-plane` is the first reusable TypeScript SDK package for the
-Eksido.com / WeTakeControl.eu self-hosted enterprise operating layer.
+`wtc-control-plane` is a reusable TypeScript SDK for the
+[WeTakeControl](https://wetakecontrol.eu/) enterprise operating-layer approach
+by [Eksido](https://eksido.com/).
 
-The package is maintained by Franz Malten Buemann <franz@buemann.dk>.
+The package is maintained by [Franz Malten Buemann](https://wetakecontrol.eu/people/franz-malten-buemann) <franz@buemann.dk>.
 
 It provides the domain model, runtime validation, simple policy decision flow,
 audit event structure, evidence references, dependency graph primitives,
 connector registry, snapshot import/export, and a small CLI that future WTC
 services can reuse.
+
+## Project identity
+
+WTC refers to **WeTakeControl**, an Eksido initiative focused on selected
+enterprise SaaS workflow ownership, data ownership and governed AI access.
+The [Eksido organisation profile](https://wetakecontrol.eu/about/eksido) and
+[public evidence library](https://wetakecontrol.eu/evidence) explain the
+organisation, related projects and limits of the published evidence.
+
+This SDK is one inspectable software artifact associated with that initiative.
+Repository availability and npm publication do not establish independent
+security assurance, a production deployment or customer outcomes.
 
 ## What It Is
 
