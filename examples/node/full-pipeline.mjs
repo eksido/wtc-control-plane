@@ -2,7 +2,7 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createControlPlane } from "wtc-control-plane";
+import { createControlPlane } from "@eksido/wtc-control-plane";
 
 const required = ["RESOURCES_JSON", "CONTROLS_JSON", "POLICIES_JSON", "DECISION_INPUT_JSON"];
 for (const name of required) {

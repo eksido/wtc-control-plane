@@ -1,5 +1,5 @@
 {
-  "name": "wtc-control-plane",
+  "name": "@eksido/wtc-control-plane",
   "version": "1.0.1",
   "description": "Core control-plane SDK for self-hosted WTC enterprise operating layers by Eksido.com / WeTakeControl.eu.",
   "type": "module",

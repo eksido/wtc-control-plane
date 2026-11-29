@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { readFile } from "node:fs/promises";
-import { controlPlaneSnapshotSchema } from "wtc-control-plane";
+import { controlPlaneSnapshotSchema } from "@eksido/wtc-control-plane";
 
 if (!process.env.SNAPSHOT_JSON) {
   throw new Error("Set SNAPSHOT_JSON to a control-plane snapshot JSON file");

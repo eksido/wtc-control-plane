@@ -1,6 +1,6 @@
 # WTC Control Plane
 
-`wtc-control-plane` is a reusable TypeScript SDK for the
+`@eksido/wtc-control-plane` is a reusable TypeScript SDK for the
 [WeTakeControl](https://wetakecontrol.eu/) enterprise operating-layer approach
 by [Eksido](https://eksido.com/).
 
@@ -43,13 +43,27 @@ security assurance, a production deployment or customer outcomes.
 ## Installation
 
 ```bash
-npm install wtc-control-plane
+npm install @eksido/wtc-control-plane
 ```
+
+## Migrating from the unscoped package
+
+WTC Control Plane is now published as `@eksido/wtc-control-plane`, alongside
+`@eksido/wtc-semantic-layer`.
+
+```bash
+npm uninstall wtc-control-plane
+npm install @eksido/wtc-control-plane
+```
+
+Update SDK imports from `"wtc-control-plane"` to `"@eksido/wtc-control-plane"`.
+The API and `wtc-control-plane` CLI command are unchanged in version 1.0.1.
+Existing releases of the unscoped package remain available.
 
 ## SDK Usage
 
 ```ts
-import { createControlPlane } from "wtc-control-plane";
+import { createControlPlane } from "@eksido/wtc-control-plane";
 
 const cp = await createControlPlane({
   tenantId: "demo",
