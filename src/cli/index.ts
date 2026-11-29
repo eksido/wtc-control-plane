@@ -26,7 +26,7 @@ export const runCli = async (argv = process.argv): Promise<void> => {
   program
     .name("wtc-control-plane")
     .description("WTC control-plane SDK utilities")
-    .version("1.0.1")
+    .version("1.0.2")
     .exitOverride();
 
   program

@@ -11,6 +11,8 @@ audit event structure, evidence references, dependency graph primitives,
 connector registry, snapshot import/export, and a small CLI that future WTC
 services can reuse.
 
+Source: [wtc-control-plane](https://github.com/eksido/wtc-control-plane) · [Report an issue](https://github.com/eksido/wtc-control-plane/issues).
+
 ## Project identity
 
 WTC refers to **WeTakeControl**, an Eksido initiative focused on selected
@@ -58,7 +60,7 @@ npm install @eksido/wtc-control-plane
 
 Update SDK imports from `"wtc-control-plane"` to `"@eksido/wtc-control-plane"`.
 The API and `wtc-control-plane` CLI command are unchanged in version 1.0.1.
-Existing releases of the unscoped package remain available.
+Existing releases of the unscoped package remain available but are deprecated.
 
 ## SDK Usage
 
