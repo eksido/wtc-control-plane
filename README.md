@@ -11,7 +11,7 @@ audit event structure, evidence references, dependency graph primitives,
 connector registry, snapshot import/export, and a small CLI that future WTC
 services can reuse.
 
-Source: [wtc-control-plane](https://github.com/eksido/wtc-control-plane) · [Report an issue](https://github.com/eksido/wtc-control-plane/issues).
+npm: [@eksido/wtc-control-plane](https://www.npmjs.com/package/@eksido/wtc-control-plane) · Source: [wtc-control-plane](https://github.com/eksido/wtc-control-plane) · [Report an issue](https://github.com/eksido/wtc-control-plane/issues).
 
 ## Project identity
 
@@ -44,14 +44,16 @@ security assurance, a production deployment or customer outcomes.
 
 ## Installation
 
+Install the SDK from npm (Node.js 20 or later):
+
 ```bash
 npm install @eksido/wtc-control-plane
 ```
 
-## Migrating from the unscoped package
+## Migration
 
-WTC Control Plane is now published as `@eksido/wtc-control-plane`, alongside
-`@eksido/wtc-semantic-layer`.
+The old unscoped `wtc-control-plane` package is deprecated. Replace it with
+`@eksido/wtc-control-plane`:
 
 ```bash
 npm uninstall wtc-control-plane
@@ -59,8 +61,8 @@ npm install @eksido/wtc-control-plane
 ```
 
 Update SDK imports from `"wtc-control-plane"` to `"@eksido/wtc-control-plane"`.
-The API and `wtc-control-plane` CLI command are unchanged in version 1.0.1.
-Existing releases of the unscoped package remain available but are deprecated.
+The package-name migration preserves the API and `wtc-control-plane` CLI command.
+Existing unscoped releases remain available but are deprecated.
 
 ## SDK Usage
 
@@ -170,3 +172,8 @@ The SDK includes zod schemas and TypeScript types for:
 - Postgres store.
 - Graph storage adapter.
 - Signed snapshots and evidence hash verification.
+
+## Related WTC packages
+
+- [WTC Semantic Layer](https://www.npmjs.com/package/@eksido/wtc-semantic-layer) — `@eksido/wtc-semantic-layer`.
+- [WTC OpenAPI MCP](https://www.npmjs.com/package/@eksido/wtc-openapi-mcp) — `@eksido/wtc-openapi-mcp`.
